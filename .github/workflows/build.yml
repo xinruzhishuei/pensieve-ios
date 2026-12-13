@@ -35,7 +35,7 @@ jobs:
           echo "=== xcodegen 版本 ==="
           xcodegen --version
           echo "=== 生成 ==="
-          xcodegen generate --spec project.yml --verbose
+          xcodegen generate --spec project.yml
 
       - name: Build unsigned .app
         run: |

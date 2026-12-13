@@ -39,6 +39,18 @@ struct ModelSelectionView: View {
                             Button("暂停") { downloader.pause() }
                                 .font(.system(size: 13))
                         }
+                        HStack(spacing: 6) {
+                            Image(systemName: "arrow.down.circle")
+                            Text(downloader.speedText.isEmpty ? "连接中…" : downloader.speedText)
+                            if !downloader.remainingText.isEmpty {
+                                Text("·")
+                                Text(downloader.remainingText)
+                            }
+                            Spacer()
+                            Text("\(ByteCountFormatter.string(fromByteCount: downloader.downloadedBytes, countStyle: .file)) / 239 MB")
+                        }
+                        .font(.system(size: 11))
+                        .foregroundStyle(.tertiary)
                     } else if downloader.isDownloaded {
                         HStack {
                             Label("已下载 · \(downloader.modelSizeText)", systemImage: "checkmark.seal.fill")

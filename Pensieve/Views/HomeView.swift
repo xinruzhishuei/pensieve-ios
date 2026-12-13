@@ -10,32 +10,37 @@ struct HomeView: View {
             ZStack {
                 Color.cardBG.ignoresSafeArea()
 
-                VStack(spacing: 0) {
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: 14) {
-                            Text(dateLabel)
-                                .font(.system(size: 13))
-                                .foregroundStyle(.secondary)
-                                .padding(.leading, 4)
-                                .padding(.top, 4)
+                // 用 List 才能使用原生 swipeActions 左滑删除
+                List {
+                    Text(dateLabel)
+                        .font(.system(size: 13))
+                        .foregroundStyle(.secondary)
+                        .listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 4, trailing: 0))
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
 
-                            ForEach(store.notes) { note in
-                                NoteCard(note: note)
-                                    .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                                        Button(role: .destructive) {
-                                            withAnimation { store.delete(note) }
-                                        } label: {
-                                            Label("删除", systemImage: "trash")
-                                        }
-                                    }
+                    ForEach(store.notes) { note in
+                        NoteCard(note: note)
+                            .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
+                            .listRowSeparator(.hidden)
+                            .listRowBackground(Color.clear)
+                            .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                                Button(role: .destructive) {
+                                    withAnimation { store.delete(note) }
+                                } label: {
+                                    Label("删除", systemImage: "trash")
+                                }
+                                .tint(.red)
                             }
-                        }
-                        .padding(.horizontal, 16)
-                        .padding(.bottom, 150)
                     }
 
-                    Spacer(minLength: 0)
+                    // 底部留白，避免被话筒遮挡
+                    Color.clear.frame(height: 150)
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
                 }
+                .listStyle(.plain)
+                .scrollContentBackground(.hidden)
 
                 // 底部录音区：按住录音，松开停止
                 VStack {

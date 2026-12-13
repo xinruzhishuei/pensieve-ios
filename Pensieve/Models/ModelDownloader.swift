@@ -11,10 +11,21 @@ final class ModelDownloader: ObservableObject {
     @Published var totalBytes: Int64 = 0
     @Published var isDownloaded = false
     @Published var errorMessage: String?
+    @Published var speedText: String = ""
+    @Published var remainingText: String = ""
 
-    // 真实的公开模型地址：sherpa-onnx SenseVoice (中文/英文/日文/韩文/粤语, int8)
+    // 模型固定大小（字节），当服务器不返回 Content-Length 时用于计算进度
+    static let modelBytes: Int64 = 239_233_841
+
+    // 国内镜像优先（hf-mirror），失败自动回退到 HuggingFace 官方源
     static let modelURL = URL(string:
-        "https://huggingface.co/csukuangfj/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17/resolve/main/model.int8.onnx")!
+        "https://hf-mirror.com/csukuangfj/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17/resolve/main/model.int8.onnx?download=true")!
+    static let fallbackURL = URL(string:
+        "https://huggingface.co/csukuangfj/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17/resolve/main/model.int8.onnx?download=true")!
+
+    private var useFallback = false
+    private var lastBytes: Int64 = 0
+    private var lastUpdate = Date()
 
     private var session: URLSession?
     private var downloadTask: URLSessionDownloadTask?
@@ -53,6 +64,10 @@ final class ModelDownloader: ObservableObject {
         isDownloading = true
         progress = 0
         downloadedBytes = 0
+        speedText = ""
+        remainingText = ""
+        lastBytes = 0
+        lastUpdate = Date()
 
         let cfg = URLSessionConfiguration.default
         let delegate = DownloadProgressDelegate(parent: self)
@@ -61,7 +76,7 @@ final class ModelDownloader: ObservableObject {
         if let resumeData {
             downloadTask = session?.downloadTask(withResumeData: resumeData)
         } else {
-            downloadTask = session?.downloadTask(with: Self.modelURL)
+            downloadTask = session?.downloadTask(with: useFallback ? Self.fallbackURL : Self.modelURL)
         }
         downloadTask?.resume()
     }
@@ -84,6 +99,8 @@ final class ModelDownloader: ObservableObject {
         isDownloading = false
         progress = 0
         errorMessage = nil
+        speedText = ""
+        remainingText = ""
     }
 
     func delete() {
@@ -97,8 +114,33 @@ final class ModelDownloader: ObservableObject {
     // MARK: 由下载代理回调（主线程）
     func received(bytes: Int64, total: Int64) {
         downloadedBytes = bytes
-        totalBytes = total
-        if total > 0 { progress = Double(bytes) / Double(total) }
+        // 服务器未返回有效 Content-Length 时用已知大小兜底
+        let effectiveTotal = total > 0 ? total : Self.modelBytes
+        totalBytes = effectiveTotal
+        progress = min(1, Double(bytes) / Double(effectiveTotal))
+
+        // 计算实时速度（每 0.5 秒刷新一次）
+        let now = Date()
+        let dt = now.timeIntervalSince(lastUpdate)
+        if dt >= 0.5 {
+            let delta = bytes - lastBytes
+            if delta > 0 {
+                let bps = Double(delta) / dt
+                speedText = ByteCountFormatter.string(fromByteCount: Int64(bps), countStyle: .file) + "/s"
+                let remain = Double(max(0, effectiveTotal - bytes)) / bps
+                remainingText = Self.format(seconds: remain)
+            }
+            lastBytes = bytes
+            lastUpdate = now
+        }
+    }
+
+    private static func format(seconds: Double) -> String {
+        guard seconds.isFinite, seconds > 0 else { return "" }
+        let s = Int(seconds)
+        if s < 60 { return "约 \(s) 秒" }
+        if s < 3600 { return "约 \(s / 60) 分 \(s % 60) 秒" }
+        return "约 \(s / 3600) 小时 \(s % 3600 / 60) 分"
     }
 
     func finished(location: URL) {
@@ -123,8 +165,20 @@ final class ModelDownloader: ObservableObject {
     }
 
     func failed(_ message: String) {
+        // 镜像源失败且尚未回退过 → 自动切换官方源重试
+        if !useFallback && progress < 1 {
+            useFallback = true
+            resumeData = nil
+            errorMessage = nil
+            DispatchQueue.main.async { [weak self] in
+                self?.start()
+            }
+            return
+        }
         errorMessage = message
         isDownloading = false
+        speedText = ""
+        remainingText = ""
     }
 }
 

@@ -83,7 +83,7 @@ struct SettingsView: View {
     private var icloudCard: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 10) {
-                iconBadge(system: "icloud.fill", color: .cloudBlue)
+                iconBadge(system: "icloud.fill", color: Color.cloudBlue)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("iCloud 备份")
                         .font(.system(size: 16, weight: .semibold))
@@ -127,7 +127,7 @@ struct SettingsView: View {
     private var recognitionCard: some View {
         VStack(spacing: 0) {
             HStack(spacing: 10) {
-                iconBadge(system: "waveform.path.ecg", color: .brandOrange)
+                iconBadge(system: "waveform.path.ecg", color: Color.brandOrange)
                 Text("语音识别")
                     .font(.system(size: 16, weight: .semibold))
                 Spacer()
@@ -160,7 +160,7 @@ struct SettingsView: View {
     private var aiCard: some View {
         VStack(spacing: 0) {
             HStack(spacing: 10) {
-                iconBadge(system: "sparkles", color: .aiPurple)
+                iconBadge(system: "sparkles", color: Color.aiPurple)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("AI 整理")
                         .font(.system(size: 16, weight: .semibold))
@@ -171,7 +171,7 @@ struct SettingsView: View {
                 Spacer()
                 Image(systemName: "chevron.right")
                     .font(.system(size: 15))
-                    .foregroundStyle(.brandOrange)
+                    .foregroundStyle(Color.brandOrange)
             }
             .padding(16)
 
@@ -185,7 +185,7 @@ struct SettingsView: View {
     private var languageCard: some View {
         VStack(spacing: 0) {
             HStack(spacing: 10) {
-                iconBadge(system: "globe", color: .langGreen)
+                iconBadge(system: "globe", color: Color.langGreen)
                 Text("App 语言")
                     .font(.system(size: 16, weight: .semibold))
                 Spacer()
@@ -253,7 +253,7 @@ private struct TintButton: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.system(size: 14, weight: .medium))
-            .foregroundStyle(.brandOrangeDark)
+            .foregroundStyle(Color.brandOrangeDark)
             .frame(height: 42)
             .background(Color.tintOrange, in: RoundedRectangle(cornerRadius: 10))
             .opacity(configuration.isPressed ? 0.6 : 1)

@@ -20,14 +20,14 @@ struct RecordingSheet: View {
             } else {
                 Text(recorder.elapsedText)
                     .font(.system(size: 52, weight: .light, design: .default))
-                    .foregroundStyle(.recordRed)
+                    .foregroundStyle(Color.recordRed)
                     .monospacedDigit()
                     .padding(.top, 26)
 
                 HStack(spacing: 3) {
                     ForEach(recorder.levels.indices, id: \.self) { i in
                         RoundedRectangle(cornerRadius: 1.5)
-                            .fill(.recordRed.opacity(0.85))
+                            .fill(Color.recordRed.opacity(0.85))
                             .frame(width: 3, height: recorder.levels[i])
                     }
                 }
@@ -51,10 +51,10 @@ struct RecordingSheet: View {
                     dismiss()
                 } label: {
                     ZStack {
-                        Circle().stroke(.recordRed, lineWidth: 3)
+                        Circle().stroke(Color.recordRed, lineWidth: 3)
                             .frame(width: 68, height: 68)
                         RoundedRectangle(cornerRadius: 6)
-                            .fill(.recordRed)
+                            .fill(Color.recordRed)
                             .frame(width: 26, height: 26)
                     }
                 }

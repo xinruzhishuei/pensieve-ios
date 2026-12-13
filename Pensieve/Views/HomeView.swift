@@ -35,14 +35,14 @@ struct HomeView: View {
                         ZStack {
                             Circle()
                                 .fill(LinearGradient(
-                                    colors: [.brandOrangeLight, .brandOrangeDark],
+                                    colors: [Color.brandOrangeLight, Color.brandOrangeDark],
                                     startPoint: .topLeading, endPoint: .bottomTrailing))
                                 .frame(width: 68, height: 68)
                             Image(systemName: "mic.fill")
                                 .font(.system(size: 26, weight: .semibold))
                                 .foregroundStyle(.white)
                         }
-                        .shadow(color: .brandOrangeDark.opacity(0.4), radius: 12, y: 6)
+                        .shadow(color: Color.brandOrangeDark.opacity(0.4), radius: 12, y: 6)
                     }
                     .padding(.bottom, 44)
                 }
@@ -59,7 +59,7 @@ struct HomeView: View {
                             Image(systemName: "tag").font(.system(size: 20))
                         }
                     }
-                    .foregroundStyle(.brandOrange)
+                    .foregroundStyle(Color.brandOrange)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     NavigationLink {
@@ -67,7 +67,7 @@ struct HomeView: View {
                     } label: {
                         Image(systemName: "gearshape").font(.system(size: 21))
                     }
-                    .foregroundStyle(.brandOrange)
+                    .foregroundStyle(Color.brandOrange)
                 }
             }
             .sheet(isPresented: $showRecord) {
@@ -102,7 +102,7 @@ private struct NoteCard: View {
             HStack(spacing: 6) {
                 Image(systemName: "waveform")
                     .font(.system(size: 12))
-                    .foregroundStyle(.brandOrange)
+                    .foregroundStyle(Color.brandOrange)
                 Text(note.durationText)
                 Text(note.time)
             }

@@ -5,7 +5,7 @@ on:
 
 jobs:
   probe:
-    runs-on: ubuntu-latest
+    runs-on: macos-14
     steps:
       - name: Hello
-        run: echo "ACTIONS_RUNNER_OK"
+        run: echo "MACOS_RUNNER_OK && sw_vers"

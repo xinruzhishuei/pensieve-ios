@@ -11,11 +11,11 @@ final class AudioRecorder: ObservableObject {
     private var recorder: AVAudioRecorder?
     private var timer: Timer?
     private var startDate: Date?
-    private var audioURL: URL?
 
     struct Result {
         let seconds: Int
         let time: String
+        let audioURL: URL
     }
 
     private func ensurePermission() async -> Bool {
@@ -49,7 +49,7 @@ final class AudioRecorder: ObservableObject {
             .appendingPathComponent("flash-\(Int(Date().timeIntervalSince1970)).m4a")
         let settings: [String: Any] = [
             AVFormatIDKey: Int(kAudioFormatMPEG4AAC),
-            AVSampleRateKey: 12_000,
+            AVSampleRateKey: 16_000,
             AVNumberOfChannelsKey: 1,
             AVEncoderAudioQualityKey: AVAudioQuality.medium.rawValue
         ]
@@ -61,7 +61,6 @@ final class AudioRecorder: ObservableObject {
             return false
         }
 
-        audioURL = url
         isRecording = true
         elapsed = 0
         startDate = Date()
@@ -86,15 +85,16 @@ final class AudioRecorder: ObservableObject {
         timer?.invalidate()
         timer = nil
         recorder?.stop()
+        let url = recorder?.url
         recorder = nil
         try? AVAudioSession.sharedInstance().setActive(false)
         isRecording = false
-        guard let start = startDate else { return nil }
+        guard let start = startDate, let audioURL = url else { return nil }
         let seconds = max(1, Int(round(Date().timeIntervalSince(start))))
         startDate = nil
         let fmt = DateFormatter()
         fmt.dateFormat = "HH:mm"
-        return Result(seconds: seconds, time: fmt.string(from: Date()))
+        return Result(seconds: seconds, time: fmt.string(from: Date()), audioURL: audioURL)
     }
 
     var elapsedText: String {

@@ -21,6 +21,7 @@ targets:
           SWIFT_VERSION: '5.0'
           INFOPLIST_KEY_CFBundleDisplayName: 闪念
           INFOPLIST_KEY_NSMicrophoneUsageDescription: 闪念需要使用麦克风录制你的语音笔记。
+          INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: 闪念需要使用语音识别将录音转为文字。
           INFOPLIST_KEY_UILaunchScreen_Generation: 'YES'
           INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         Release:
@@ -32,5 +33,6 @@ targets:
           SWIFT_VERSION: '5.0'
           INFOPLIST_KEY_CFBundleDisplayName: 闪念
           INFOPLIST_KEY_NSMicrophoneUsageDescription: 闪念需要使用麦克风录制你的语音笔记。
+          INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: 闪念需要使用语音识别将录音转为文字。
           INFOPLIST_KEY_UILaunchScreen_Generation: 'YES'
           INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait

@@ -3,6 +3,10 @@ import SwiftUI
 struct SettingsView: View {
     @EnvironmentObject var store: NoteStore
 
+    private var engineLabel: String {
+        store.recognitionEngine == "apple" ? "苹果本地识别" : "SenseVoice 离线模型"
+    }
+
     var body: some View {
         ScrollView {
             VStack(spacing: 18) {
@@ -151,7 +155,14 @@ struct SettingsView: View {
             Divider().padding(.leading, 16)
             SettingRow(icon: "icloud", title: "在线服务", value: "未配置")
             Divider().padding(.leading, 16)
-            SettingRow(icon: "rectangle.inset.filled", title: "离线模型", value: "SenseVoice 2024")
+            NavigationLink {
+                ModelSelectionView()
+            } label: {
+                SettingRow(icon: "rectangle.inset.filled",
+                           title: "离线模型",
+                           value: engineLabel)
+            }
+            .buttonStyle(.plain)
         }
         .background(.white, in: RoundedRectangle(cornerRadius: 16))
     }

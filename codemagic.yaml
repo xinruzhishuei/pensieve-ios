@@ -1,0 +1,43 @@
+# Codemagic 构建配置 —— 产出可用 TrollStore 安装的 IPA
+# 用法：用 GitHub 登录 codemagic.io → 连接本仓库 → 选择此 workflow → Start build
+workflows:
+  ios-trollstore:
+    name: Build TrollStore IPA
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+      vars:
+        PROJECT: Pensieve.xcodeproj
+        SCHEME: Pensieve
+    scripts:
+      - name: 安装 XcodeGen 与 ldid
+        script: |
+          brew install xcodegen ldid
+      - name: 生成 Xcode 工程
+        script: |
+          xcodegen generate --spec project.yml
+      - name: 未签名编译
+        script: |
+          xcodebuild clean archive \
+            -project "$PROJECT" \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -archivePath "$CM_BUILD_DIR/build/Pensieve.xcarchive" \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+      - name: 组装 IPA（ldid 假签名，供 TrollStore 安装）
+        script: |
+          mkdir -p Payload
+          cp -R "$CM_BUILD_DIR/build/Pensieve.xcarchive/Products/Applications/Pensieve.app" Payload/
+          find Payload/Pensieve.app -type f -perm +111 -print0 | while IFS= read -r -d '' f; do
+            if file "$f" | grep -q 'Mach-O'; then
+              ldid -S "$f" || true
+            fi
+          done
+          zip -qry "$CM_BUILD_DIR/Pensieve-TrollStore.ipa" Payload
+          ls -lh "$CM_BUILD_DIR/Pensieve-TrollStore.ipa"
+    artifacts:
+      - Pensieve-TrollStore.ipa

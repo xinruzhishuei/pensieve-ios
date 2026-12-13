@@ -1,0 +1,11 @@
+name: Diagnose Actions
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Hello
+        run: echo "ACTIONS_RUNNER_OK"

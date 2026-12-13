@@ -1,11 +1,12 @@
 name: Diagnose Actions
-
 on:
   workflow_dispatch:
-
 jobs:
-  probe:
-    runs-on: macos-14
+  probe13:
+    runs-on: macos-13
     steps:
-      - name: Hello
-        run: echo "MACOS_RUNNER_OK && sw_vers"
+      - run: echo "MACOS13_OK && sw_vers"
+  probelatest:
+    runs-on: macos-latest
+    steps:
+      - run: echo "MACOSLATEST_OK && sw_vers"

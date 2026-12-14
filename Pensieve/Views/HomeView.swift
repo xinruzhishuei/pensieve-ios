@@ -4,45 +4,27 @@ struct HomeView: View {
     @EnvironmentObject var store: NoteStore
     @StateObject private var recorder = AudioRecorder()
     @State private var isTranscribing = false
+    @State private var showMenu = false
+    @State private var onlyPinned = false
 
     var body: some View {
         NavigationStack {
             ZStack {
-                Color.cardBG.ignoresSafeArea()
+                Color.white.ignoresSafeArea()
 
-                // 用 List 才能使用原生 swipeActions 左滑删除
-                List {
-                    Text(dateLabel)
-                        .font(.system(size: 13))
-                        .foregroundStyle(.secondary)
-                        .listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 4, trailing: 0))
-                        .listRowSeparator(.hidden)
-                        .listRowBackground(Color.clear)
-
-                    ForEach(store.notes) { note in
-                        NoteCard(note: note)
-                            .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
-                            .listRowSeparator(.hidden)
-                            .listRowBackground(Color.clear)
-                            .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                                Button(role: .destructive) {
-                                    withAnimation { store.delete(note) }
-                                } label: {
-                                    Label("删除", systemImage: "trash")
-                                }
-                                .tint(.red)
-                            }
+                // 主内容：文件夹入口 + 列表/空状态
+                VStack(spacing: 0) {
+                    folderRow
+                    if store.notes.isEmpty {
+                        emptyState
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .padding(.bottom, 90)
+                    } else {
+                        noteList
                     }
-
-                    // 底部留白，避免被话筒遮挡
-                    Color.clear.frame(height: 150)
-                        .listRowSeparator(.hidden)
-                        .listRowBackground(Color.clear)
                 }
-                .listStyle(.plain)
-                .scrollContentBackground(.hidden)
 
-                // 底部录音区：按住录音，松开停止
+                // 底部录音区：长按录音，松开停止
                 VStack {
                     Spacer()
                     if recorder.isRecording {
@@ -53,58 +35,170 @@ struct HomeView: View {
                     if isTranscribing {
                         HStack(spacing: 6) {
                             ProgressView().scaleEffect(0.8)
-                            Text("正在转文字…").font(.system(size: 13)).foregroundStyle(.secondary)
+                            Text("正在转文字…").font(.system(size: 13)).foregroundStyle(Color.subtitleGray)
                         }
                         .padding(.bottom, 16)
                     }
                     micButton
                         .padding(.bottom, 44)
                 }
+
+                // 左上角汉堡菜单下拉
+                if showMenu {
+                    ZStack(alignment: .topLeading) {
+                        Color.clear
+                            .contentShape(Rectangle())
+                            .onTapGesture { showMenu = false }
+                        dropdownMenu
+                            .padding(.leading, 16)
+                            .padding(.top, 2)
+                    }
+                }
             }
-            .navigationTitle("闪念")
-            .navigationBarTitleDisplayMode(.inline)
+            .navigationTitle("录音库")
+            .navigationBarTitleDisplayMode(.large)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    HStack(spacing: 16) {
-                        Button { } label: {
-                            Image(systemName: "magnifyingglass").font(.system(size: 20))
-                        }
-                        Button { } label: {
-                            Image(systemName: "tag").font(.system(size: 20))
-                        }
+                    Button { showMenu.toggle() } label: {
+                        Image(systemName: "line.horizontal.3")
+                            .font(.system(size: 21, weight: .medium))
                     }
-                    .foregroundStyle(Color.brandOrange)
+                    .foregroundStyle(Color.iconBlue)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    NavigationLink {
-                        SettingsView()
-                    } label: {
-                        Image(systemName: "gearshape").font(.system(size: 21))
+                    HStack(spacing: 20) {
+                        Button { } label: {
+                            Image(systemName: "trash").font(.system(size: 19))
+                        }
+                        Button { } label: {
+                            Image(systemName: "folder.badge.plus").font(.system(size: 19))
+                        }
+                        NavigationLink {
+                            SettingsView()
+                        } label: {
+                            Image(systemName: "gearshape").font(.system(size: 20))
+                        }
                     }
-                    .foregroundStyle(Color.brandOrange)
+                    .foregroundStyle(Color.iconBlue)
                 }
             }
         }
     }
 
-    // MARK: 话筒按钮（长按手势）
+    // MARK: - 汉堡下拉菜单
+    private var dropdownMenu: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button {
+                onlyPinned.toggle()
+                showMenu = false
+            } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: "pin").font(.system(size: 16))
+                    Text("仅看置顶").font(.system(size: 15))
+                    Spacer()
+                    if onlyPinned {
+                        Image(systemName: "checkmark").font(.system(size: 14, weight: .semibold))
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 13)
+                .foregroundStyle(Color.titleInk)
+            }
+            Divider().padding(.leading, 44)
+            Button { showMenu = false } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: "line.horizontal.3.decrease.circle").font(.system(size: 16))
+                    Text("录音来源").font(.system(size: 15))
+                    Spacer()
+                    Image(systemName: "chevron.right").font(.system(size: 13))
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 13)
+                .foregroundStyle(Color.titleInk)
+            }
+        }
+        .frame(width: 220)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 13))
+        .shadow(color: .black.opacity(0.14), radius: 12, y: 6)
+    }
+
+    // MARK: - 文件夹入口
+    private var folderRow: some View {
+        VStack(spacing: 0) {
+            NavigationLink {
+                Text("文件夹").navigationTitle("文件夹")
+            } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: "folder")
+                        .font(.system(size: 20))
+                        .foregroundStyle(Color.iconBlue)
+                    Text("文件夹")
+                        .font(.system(size: 16))
+                        .foregroundStyle(Color.titleInk)
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(Color.subtitleGray)
+                }
+                .padding(.horizontal, 20)
+                .padding(.vertical, 14)
+            }
+            Divider().padding(.leading, 20)
+        }
+    }
+
+    // MARK: - 空状态
+    private var emptyState: some View {
+        VStack(spacing: 16) {
+            Image(systemName: "waveform")
+                .font(.system(size: 52, weight: .light))
+                .foregroundStyle(Color(hex: 0xB8C0C9))
+            Text("还没有录音")
+                .font(.system(size: 24, weight: .semibold))
+                .foregroundStyle(Color.titleInk)
+            Text("点「录音」创建第一条语音笔记。")
+                .font(.system(size: 14))
+                .foregroundStyle(Color.subtitleGray)
+        }
+    }
+
+    // MARK: - 笔记列表（保留左滑删除）
+    private var noteList: some View {
+        List {
+            ForEach(store.notes) { note in
+                NoteCard(note: note)
+                    .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+                    .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                        Button(role: .destructive) {
+                            withAnimation { store.delete(note) }
+                        } label: {
+                            Label("删除", systemImage: "trash")
+                        }
+                        .tint(.red)
+                    }
+            }
+            Color.clear.frame(height: 150)
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.clear)
+        }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+    }
+
+    // MARK: 录音按钮（长按手势；图标按设计图用波形）
     private var micButton: some View {
         ZStack {
             Circle()
-                .fill(LinearGradient(
-                    colors: recorder.isRecording
-                        ? [Color.recordRed, Color.recordRed]
-                        : [Color.brandOrangeLight, Color.brandOrangeDark],
-                    startPoint: .topLeading, endPoint: .bottomTrailing))
-                .frame(width: 68, height: 68)
+                .fill(Color.recordRed)
+                .frame(width: 64, height: 64)
                 .scaleEffect(recorder.isRecording ? 1.12 : 1)
-            Image(systemName: "mic.fill")
+            Image(systemName: "waveform")
                 .font(.system(size: 26, weight: .semibold))
                 .foregroundStyle(.white)
         }
-        .shadow(color: recorder.isRecording
-                ? Color.recordRed.opacity(0.5) : Color.brandOrangeDark.opacity(0.4),
-                radius: 12, y: 6)
+        .shadow(color: Color.recordRed.opacity(0.45), radius: 12, y: 6)
         .animation(.easeInOut(duration: 0.15), value: recorder.isRecording)
         .gesture(
             LongPressGesture(minimumDuration: 0.15, maximumDistance: .infinity)
@@ -135,7 +229,7 @@ struct HomeView: View {
                 }
             }
             .frame(height: 24)
-            Text("松开结束录音").font(.system(size: 12)).foregroundStyle(.secondary)
+            Text("松开结束录音").font(.system(size: 12)).foregroundStyle(Color.subtitleGray)
         }
         .padding(.horizontal, 24)
         .padding(.vertical, 14)
@@ -157,7 +251,6 @@ struct HomeView: View {
         let audioURL = result.audioURL
         let engine = store.recognitionEngine
 
-        // 放到后台线程做识别，避免阻塞 UI（sherpa 推理/系统识别都可能耗时）
         let transcript: String? = await Task.detached(priority: .userInitiated) {
             if engine == "sensevoice" {
                 return SenseVoiceEngine.transcribe(url: audioURL)
@@ -174,13 +267,6 @@ struct HomeView: View {
         let note = Note(text: text, duration: result.seconds, time: result.time)
         withAnimation { store.add(note) }
     }
-
-    private var dateLabel: String {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "zh_CN")
-        f.dateFormat = "M月d日 EEEE"
-        return f.string(from: Date())
-    }
 }
 
 private struct NoteCard: View {
@@ -190,19 +276,23 @@ private struct NoteCard: View {
         VStack(alignment: .leading, spacing: 12) {
             Text(note.text)
                 .font(.system(size: 17))
-                .foregroundStyle(.primary)
+                .foregroundStyle(Color.titleInk)
             HStack(spacing: 6) {
                 Image(systemName: "waveform")
                     .font(.system(size: 12))
-                    .foregroundStyle(Color.brandOrange)
+                    .foregroundStyle(Color.iconBlue)
                 Text(note.durationText)
                 Text(note.time)
             }
             .font(.system(size: 13))
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Color.subtitleGray)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(18)
         .background(.white, in: RoundedRectangle(cornerRadius: 16))
+        .overlay(
+            RoundedRectangle(cornerRadius: 16)
+                .stroke(Color(hex: 0xECEEF0), lineWidth: 1)
+        )
     }
 }

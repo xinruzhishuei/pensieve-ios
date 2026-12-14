@@ -17,4 +17,9 @@ extension Color {
     static let langGreen = Color(hex: 0x34A853)
     static let cardBG = Color(hex: 0xF2F2F7)
     static let tintOrange = Color(hex: 0xFDF0E4)
+    // 设计图：设置/工具图标的蓝灰色
+    static let iconBlue = Color(hex: 0x486581)
+    static let iconBlueDeep = Color(hex: 0x3B5570)
+    static let titleInk = Color(hex: 0x1C2430)
+    static let subtitleGray = Color(hex: 0x8A96A3)
 }

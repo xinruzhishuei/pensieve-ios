@@ -427,7 +427,7 @@ private struct TextFileExportView: View {
         try? text.write(to: url, atomically: true, encoding: .utf8)
         let vc = UIActivityViewController(activityItems: [url], applicationActivities: nil)
         if let window = UIApplication.shared.connectedScenes
-            .compactMap({ $0 as? UIWindowScene })?.first?.windows.first {
+            .compactMap({ $0 as? UIWindowScene }).first?.windows.first {
             var top = window.rootViewController
             while let p = top?.presentedViewController { top = p }
             top?.present(vc, animated: true)

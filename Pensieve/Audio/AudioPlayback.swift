@@ -39,7 +39,7 @@ enum WaveformLoader {
 
 /// 播放器模型
 @MainActor
-final class AudioPlayerModel: ObservableObject {
+final class AudioPlayerModel: NSObject, ObservableObject {
     @Published var isPlaying = false
     @Published var currentTime: TimeInterval = 0
     @Published var duration: TimeInterval = 0
@@ -56,12 +56,13 @@ final class AudioPlayerModel: ObservableObject {
             try session.setActive(true)
             let p = try AVAudioPlayer(contentsOf: url)
             p.delegate = self
+            p.enableRate = true
+            p.rate = rate
             p.prepareToPlay()
             player = p
             duration = p.duration
             currentTime = 0
             isPlaying = false
-            p.playbackRate = rate
             amplitudes = WaveformLoader.amplitudes(for: url)
         } catch {
             player = nil
@@ -106,7 +107,7 @@ final class AudioPlayerModel: ObservableObject {
         } else {
             rate = 1.0
         }
-        player?.playbackRate = rate
+        player?.rate = rate
     }
 
     var currentText: String { Self.timeText(currentTime) }

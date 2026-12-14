@@ -16,7 +16,12 @@ final class AudioRecorder: ObservableObject {
         let seconds: Int
         let time: String
         let audioURL: URL
+        let createdAt: Date
+        let location: String?
     }
+
+    private var place: String?
+    private var startedAt: Date?
 
     private func ensurePermission() async -> Bool {
         switch AVAudioSession.sharedInstance().recordPermission {
@@ -45,7 +50,8 @@ final class AudioRecorder: ObservableObject {
             return false
         }
 
-        let url = FileManager.default.temporaryDirectory
+        // 直接录到永久目录，避免临时文件被系统清理导致详情页无法播放
+        let url = NoteStore.recordingsDir
             .appendingPathComponent("flash-\(Int(Date().timeIntervalSince1970)).m4a")
         let settings: [String: Any] = [
             AVFormatIDKey: Int(kAudioFormatMPEG4AAC),
@@ -63,7 +69,13 @@ final class AudioRecorder: ObservableObject {
 
         isRecording = true
         elapsed = 0
-        startDate = Date()
+        let now = Date()
+        startDate = now
+        startedAt = now
+        place = nil
+        LocationHelper.shared.requestPlace { [weak self] place in
+            Task { @MainActor in self?.place = place }
+        }
         timer = Timer.scheduledTimer(withTimeInterval: 0.08, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.tick() }
         }
@@ -94,7 +106,13 @@ final class AudioRecorder: ObservableObject {
         startDate = nil
         let fmt = DateFormatter()
         fmt.dateFormat = "HH:mm"
-        return Result(seconds: seconds, time: fmt.string(from: Date()), audioURL: audioURL)
+        let created = startedAt ?? start
+        startedAt = nil
+        return Result(seconds: seconds,
+                      time: fmt.string(from: created),
+                      audioURL: audioURL,
+                      createdAt: created,
+                      location: place)
     }
 
     var elapsedText: String {

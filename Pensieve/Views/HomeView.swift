@@ -74,19 +74,24 @@ struct HomeView: View {
     // MARK: - 笔记列表（保留左滑删除）
     private var noteList: some View {
         List {
-            ForEach(store.notes) { note in
-                NoteCard(note: note)
-                    .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
-                    .listRowSeparator(.hidden)
-                    .listRowBackground(Color.clear)
-                    .swipeActions(edge: .trailing, allowsFullSwipe: true) {
-                        Button(role: .destructive) {
-                            withAnimation { store.delete(note) }
-                        } label: {
-                            Label("删除", systemImage: "trash")
-                        }
-                        .tint(.red)
+            ForEach(store.sortedNotes) { note in
+                NavigationLink {
+                    RecordingDetailView(note: note)
+                } label: {
+                    NoteCard(note: note)
+                }
+                .buttonStyle(.plain)
+                .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.clear)
+                .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                    Button(role: .destructive) {
+                        withAnimation { store.delete(note) }
+                    } label: {
+                        Label("删除", systemImage: "trash")
                     }
+                    .tint(.red)
+                }
             }
             Color.clear.frame(height: 150)
                 .listRowSeparator(.hidden)
@@ -174,7 +179,14 @@ struct HomeView: View {
             text = transcript
         }
 
-        let note = Note(text: text, duration: result.seconds, time: result.time)
+        let note = Note(
+            text: text,
+            duration: result.seconds,
+            time: result.time,
+            audioFileName: result.audioURL.lastPathComponent,
+            createdAt: result.createdAt,
+            location: result.location
+        )
         withAnimation { store.add(note) }
     }
 }

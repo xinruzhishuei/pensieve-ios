@@ -183,50 +183,44 @@ struct RecordingDetailView: View {
 
     // MARK: - 播放控制
     private var playerControls: some View {
-        HStack {
-            Button { player.cycleRate() } label: {
-                Text(String(format: "%g×", player.rate))
-                    .font(.system(size: 16, weight: .medium))
-                    .foregroundStyle(Color.iconBlueDeep)
-                    .frame(width: 44)
-            }
-            Spacer()
-            Button { player.skip(-15) } label: {
-                skipIcon(back: true)
-            }
-            .frame(width: 44, height: 44)
-
-            Button { player.togglePlay() } label: {
-                ZStack {
-                    Circle().fill(Color.iconBlueDeep).frame(width: 62, height: 62)
-                    Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
-                        .font(.system(size: 24))
-                        .foregroundStyle(.white)
-                        .offset(x: player.isPlaying ? 0 : 2)
+        ZStack {
+            // 倍速固定在左侧
+            HStack {
+                Button { player.cycleRate() } label: {
+                    Text(String(format: "%g×", player.rate))
+                        .font(.system(size: 16, weight: .medium))
+                        .foregroundStyle(Color.iconBlueDeep)
                 }
+                .frame(width: 60, alignment: .leading)
+                Spacer()
             }
-            .padding(.horizontal, 16)
 
-            Button { player.skip(15) } label: {
-                skipIcon(back: false)
+            // 三个控制键整体居中
+            HStack(spacing: 24) {
+                Button { player.skip(-15) } label: { skipIcon(back: true) }
+
+                Button { player.togglePlay() } label: {
+                    ZStack {
+                        Circle().fill(Color.iconBlueDeep).frame(width: 62, height: 62)
+                        Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
+                            .font(.system(size: 24))
+                            .foregroundStyle(.white)
+                            .offset(x: player.isPlaying ? 0 : 2)
+                    }
+                }
+
+                Button { player.skip(15) } label: { skipIcon(back: false) }
             }
-            .frame(width: 44, height: 44)
-            Spacer()
-            // 占位保持右对齐平衡
-            Text("").frame(width: 44)
         }
+        .frame(height: 62)
     }
 
     private func skipIcon(back: Bool) -> some View {
-        ZStack {
-            Circle().stroke(Color.iconBlueDeep, lineWidth: 1.6).frame(width: 40, height: 40)
-            Image(systemName: back ? "arrow.counterclockwise" : "arrow.clockwise")
-                .font(.system(size: 17))
-                .foregroundStyle(Color.iconBlueDeep)
-            Text("15").font(.system(size: 9, weight: .semibold))
-                .foregroundStyle(Color.iconBlueDeep)
-                .offset(y: 11)
-        }
+        Image(systemName: back ? "gobackward.15" : "goforward.15")
+            .font(.system(size: 30, weight: .regular))
+            .foregroundStyle(Color.iconBlueDeep)
+            .frame(width: 44, height: 44)
+            .contentShape(Rectangle())
     }
 
     // MARK: - 转写区

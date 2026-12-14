@@ -204,7 +204,8 @@ private struct NoteCard: View {
                     .font(.system(size: 12))
                     .foregroundStyle(Color.iconBlue)
                 Text(note.durationText)
-                Text(note.time)
+                Text("·")
+                Text(note.shortDateText)
             }
             .font(.system(size: 13))
             .foregroundStyle(Color.subtitleGray)

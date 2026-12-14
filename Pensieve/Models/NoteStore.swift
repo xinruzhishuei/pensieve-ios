@@ -58,6 +58,15 @@ struct Note: Identifiable, Codable, Equatable {
         return f.string(from: d)
     }
 
+    /// 首页卡片的简短日期文字
+    var shortDateText: String {
+        guard let d = createdAt else { return time }
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "zh_CN")
+        f.dateFormat = "M月d日 HH:mm"
+        return f.string(from: d)
+    }
+
     /// 音频文件 URL
     var audioURL: URL? {
         guard let name = audioFileName else { return nil }

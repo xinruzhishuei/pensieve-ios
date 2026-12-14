@@ -4,8 +4,6 @@ struct HomeView: View {
     @EnvironmentObject var store: NoteStore
     @StateObject private var recorder = AudioRecorder()
     @State private var isTranscribing = false
-    @State private var showMenu = false
-    @State private var onlyPinned = false
 
     var body: some View {
         NavigationStack {
@@ -42,84 +40,21 @@ struct HomeView: View {
                     micButton
                         .padding(.bottom, 44)
                 }
-
-                // 左上角汉堡菜单下拉
-                if showMenu {
-                    ZStack(alignment: .topLeading) {
-                        Color.clear
-                            .contentShape(Rectangle())
-                            .onTapGesture { showMenu = false }
-                        dropdownMenu
-                            .padding(.leading, 16)
-                            .padding(.top, 2)
-                    }
-                }
             }
             .navigationTitle("录音库")
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button { showMenu.toggle() } label: {
-                        Image(systemName: "line.horizontal.3")
-                            .font(.system(size: 21, weight: .medium))
-                    }
-                    .foregroundStyle(Color.iconBlue)
-                }
                 ToolbarItem(placement: .topBarTrailing) {
-                    HStack(spacing: 20) {
-                        Button { } label: {
-                            Image(systemName: "trash").font(.system(size: 19))
-                        }
-                        Button { } label: {
-                            Image(systemName: "folder.badge.plus").font(.system(size: 19))
-                        }
-                        NavigationLink {
-                            SettingsView()
-                        } label: {
-                            Image(systemName: "gearshape").font(.system(size: 20))
-                        }
+                    NavigationLink {
+                        SettingsView()
+                    } label: {
+                        Image(systemName: "gearshape")
+                            .font(.system(size: 20))
+                            .foregroundStyle(Color.iconBlue)
                     }
-                    .foregroundStyle(Color.iconBlue)
                 }
             }
         }
-    }
-
-    // MARK: - 汉堡下拉菜单
-    private var dropdownMenu: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Button {
-                onlyPinned.toggle()
-                showMenu = false
-            } label: {
-                HStack(spacing: 12) {
-                    Image(systemName: "pin").font(.system(size: 16))
-                    Text("仅看置顶").font(.system(size: 15))
-                    Spacer()
-                    if onlyPinned {
-                        Image(systemName: "checkmark").font(.system(size: 14, weight: .semibold))
-                    }
-                }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 13)
-                .foregroundStyle(Color.titleInk)
-            }
-            Divider().padding(.leading, 44)
-            Button { showMenu = false } label: {
-                HStack(spacing: 12) {
-                    Image(systemName: "line.horizontal.3.decrease.circle").font(.system(size: 16))
-                    Text("录音来源").font(.system(size: 15))
-                    Spacer()
-                    Image(systemName: "chevron.right").font(.system(size: 13))
-                }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 13)
-                .foregroundStyle(Color.titleInk)
-            }
-        }
-        .frame(width: 220)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 13))
-        .shadow(color: .black.opacity(0.14), radius: 12, y: 6)
     }
 
     // MARK: - 文件夹入口

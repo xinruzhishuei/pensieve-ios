@@ -60,12 +60,6 @@ struct SettingsView: View {
                 .buttonStyle(.plain)
             }
 
-            // 在其他设备上使用
-            Section(header: Text("在其他设备上使用")) {
-                SettingRow(icon: "applewatch", title: "在 Apple Watch 上使用")
-                SettingRow(icon: "desktopcomputer", title: "在 Mac 上使用")
-            }
-
             // iCloud 同步
             Section {
                 HStack(spacing: 12) {

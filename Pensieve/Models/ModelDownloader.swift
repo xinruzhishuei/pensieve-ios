@@ -157,21 +157,13 @@ final class ModelDownloader: ObservableObject {
         return "约 \(s / 3600) 小时 \(s % 3600 / 60) 分"
     }
 
-    func finished(location: URL) {
-        do {
-            if FileManager.default.fileExists(atPath: localModelURL.path) {
-                try FileManager.default.removeItem(at: localModelURL)
-            }
-            try FileManager.default.moveItem(at: location, to: localModelURL)
-            session?.invalidateAndCancel()
-            session = nil
-            // 模型保存成功，接着下载 tokens.txt
-            Task { @MainActor in
-                await self.downloadTokens()
-            }
-        } catch {
-            errorMessage = "保存模型失败：\(error.localizedDescription)"
-            isDownloading = false
+    /// 模型文件已由下载代理同步移动到沙盒后调用，仅更新状态并继续下载 tokens。
+    func modelFileSaved() {
+        session?.invalidateAndCancel()
+        session = nil
+        // 模型保存成功，接着下载 tokens.txt
+        Task { @MainActor in
+            await self.downloadTokens()
         }
     }
 
@@ -254,9 +246,31 @@ private final class DownloadProgressDelegate: NSObject, URLSessionDownloadDelega
 
     func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask,
                     didFinishDownloadingTo location: URL) {
+        // 关键：必须在此回调返回前同步把临时文件移走，否则系统会自动删除它。
+        // 且 Application Support 目录默认不存在，需先创建目标文件夹。
+        var savedOK = false
+        do {
+            let dest = ModelPaths.modelURL
+            try FileManager.default.createDirectory(
+                at: ModelPaths.folderURL,
+                withIntermediateDirectories: true
+            )
+            if FileManager.default.fileExists(atPath: dest.path) {
+                try FileManager.default.removeItem(at: dest)
+            }
+            try FileManager.default.moveItem(at: location, to: dest)
+            savedOK = true
+        } catch {
+            print("move model failed: \(error)")
+        }
+
         let parent = self.parent
         Task { @MainActor in
-            parent?.finished(location: location)
+            if savedOK {
+                parent?.modelFileSaved()
+            } else {
+                parent?.failed("模型文件保存失败，请重试下载")
+            }
         }
     }
 

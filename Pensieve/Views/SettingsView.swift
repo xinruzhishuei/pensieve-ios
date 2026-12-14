@@ -48,7 +48,7 @@ struct SettingsView: View {
             }
 
             HStack(spacing: 0) {
-                statView(value: "\(max(3, store.notes.count))", label: "条闪念")
+                statView(value: "\(store.notes.count)", label: "条闪念")
                 statDivider
                 statView(value: store.recognitionMode, label: "识别模式")
                 statDivider

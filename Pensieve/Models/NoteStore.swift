@@ -19,15 +19,11 @@ struct Note: Identifiable, Codable, Equatable {
         return "\(m):\(String(format: "%02d", s))"
     }
 
-    static let samples: [Note] = [
-        Note(text: "你好，你在干什么？", duration: 3, time: "20:08"),
-        Note(text: "今天忘带饭，明天记得要带饭。", duration: 3, time: "20:08")
-    ]
 }
 
 @MainActor
 final class NoteStore: ObservableObject {
-    @Published var notes: [Note] = Note.samples
+    @Published var notes: [Note] = []
     @Published var recognitionMode: String = "自动"
     @Published var iCloudEnabled: Bool = false
     // 语音转文字引擎："apple" = 苹果本地识别；"sensevoice" = 下载的离线模型

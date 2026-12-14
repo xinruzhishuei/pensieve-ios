@@ -8,16 +8,14 @@ enum SenseVoiceEngine {
 
     /// 模型 + tokens 都就绪时才可用
     static func isReady() -> Bool {
-        let d = ModelDownloader()
-        return d.isModelReady
+        ModelPaths.isReady
     }
 
     /// 识别本地录音（m4a/AAC），返回转写文本。失败返回 nil。
     static func transcribe(url: URL) -> String? {
-        let d = ModelDownloader()
-        guard d.isModelReady else { return nil }
-        let modelPath = d.localModelURL.path
-        let tokensPath = d.localTokensURL.path
+        guard ModelPaths.isReady else { return nil }
+        let modelPath = ModelPaths.modelURL.path
+        let tokensPath = ModelPaths.tokensURL.path
 
         // 读取 AudioFile 并转换为 16kHz 单声道 Float 样本
         guard let samples = resampleTo16kMono(url: url) else { return nil }

@@ -39,21 +39,12 @@ final class ModelDownloader: ObservableObject {
     private let doneKey = "pensensevoice.model.downloaded.v2"
     private let sizeKey = "pensensevoice.model.size.v2"
 
-    var folderURL: URL {
-        let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        let folder = dir.appendingPathComponent("SenseVoice", isDirectory: true)
-        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        return folder
-    }
-
-    var localModelURL: URL { folderURL.appendingPathComponent("model.int8.onnx") }
-    var localTokensURL: URL { folderURL.appendingPathComponent("tokens.txt") }
+    var folderURL: URL { ModelPaths.folderURL }
+    var localModelURL: URL { ModelPaths.modelURL }
+    var localTokensURL: URL { ModelPaths.tokensURL }
 
     /// 模型 + tokens 两个文件都在才算真正可用
-    var isModelReady: Bool {
-        let fm = FileManager.default
-        return fm.fileExists(atPath: localModelURL.path) && fm.fileExists(atPath: localTokensURL.path)
-    }
+    var isModelReady: Bool { ModelPaths.isReady }
 
     var modelSizeText: String {
         guard isDownloaded else { return "" }

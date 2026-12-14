@@ -15,7 +15,7 @@ struct ModelSelectionView: View {
                         VStack(alignment: .leading, spacing: 3) {
                             Text("下载离线模型")
                                 .font(.system(size: 16, weight: .semibold))
-                            Text("SenseVoice · 中文语音识别 · 下载后离线可用")
+                            Text("SenseVoice · 端侧离线识别 · 约 239 MB")
                                 .font(.system(size: 12))
                                 .foregroundStyle(.secondary)
                         }
@@ -101,7 +101,7 @@ struct ModelSelectionView: View {
             } header: {
                 Text("录音转文字引擎")
             } footer: {
-                Text("下载的模型保存在本机，无需联网即可使用。苹果本地识别需在系统设置中允许语音识别权限。")
+                Text("下载模型后，录音将用 SenseVoice 在本机离线转文字（含 tokens 文件，共约 239 MB）。苹果本地识别使用系统 Speech 框架，需在系统设置中允许语音识别权限。")
             }
         }
         .navigationTitle("离线模型")

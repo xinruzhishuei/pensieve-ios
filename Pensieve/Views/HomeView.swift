@@ -154,19 +154,21 @@ struct HomeView: View {
         isTranscribing = true
         defer { isTranscribing = false }
 
+        let audioURL = result.audioURL
+        let engine = store.recognitionEngine
+
+        // 放到后台线程做识别，避免阻塞 UI（sherpa 推理/系统识别都可能耗时）
+        let transcript: String? = await Task.detached(priority: .userInitiated) {
+            if engine == "sensevoice" {
+                return SenseVoiceEngine.transcribe(url: audioURL)
+            } else {
+                return await SpeechTranscriber.transcribe(url: audioURL)
+            }
+        }.value
+
         var text = "语音闪念（录音 \(result.seconds) 秒）"
-        if store.recognitionEngine == "apple" {
-            if let transcript = await SpeechTranscriber.transcribe(url: result.audioURL),
-               !transcript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                text = transcript
-            }
-        } else {
-            // SenseVoice 引擎：模型已下载时用系统 Speech 框架完成转文字
-            if UserDefaults.standard.bool(forKey: "pensensevoice.model.downloaded.v1"),
-               let transcript = await SpeechTranscriber.transcribe(url: result.audioURL),
-               !transcript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                text = transcript
-            }
+        if let transcript, !transcript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            text = transcript
         }
 
         let note = Note(text: text, duration: result.seconds, time: result.time)

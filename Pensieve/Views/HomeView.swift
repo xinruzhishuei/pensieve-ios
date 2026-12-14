@@ -250,12 +250,13 @@ struct HomeView: View {
 
         let audioURL = result.audioURL
         let engine = store.recognitionEngine
+        let localeID = store.recognitionLocaleID
 
         let transcript: String? = await Task.detached(priority: .userInitiated) {
             if engine == "sensevoice" {
                 return SenseVoiceEngine.transcribe(url: audioURL)
             } else {
-                return await SpeechTranscriber.transcribe(url: audioURL)
+                return await SpeechTranscriber.transcribe(url: audioURL, localeID: localeID)
             }
         }.value
 

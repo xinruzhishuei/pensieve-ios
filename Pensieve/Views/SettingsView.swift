@@ -3,22 +3,59 @@ import SwiftUI
 struct SettingsView: View {
     @EnvironmentObject var store: NoteStore
 
+    private let recognitionLanguages = ["跟随系统", "简体中文", "英语（美国）", "日语"]
+    private let appLanguages = ["跟随系统", "简体中文", "英语"]
+    private let appearances = ["跟随系统", "浅色", "深色"]
+    private let themes = ["清透蓝", "鼠尾草绿", "暖砂色", "石墨灰"]
+
     private var engineValue: String {
         store.recognitionEngine == "sensevoice" ? "SenseVoice Small" : "苹果本地识别"
     }
 
     var body: some View {
         List {
-            // 语音识别
-            Section {
-                SettingRow(icon: "character.bubble", title: "识别语言", value: "跟随系统", trailingIcon: "chevron.up.chevron.down")
-                    .contentShape(Rectangle())
-                    .onTapGesture { }
+            // 转写
+            Section(header: Text("转写")) {
+                // 识别语言：真实可选择
+                HStack(spacing: 12) {
+                    Image(systemName: "character.bubble")
+                        .font(.system(size: 19))
+                        .foregroundStyle(Color.iconBlue)
+                        .frame(width: 26)
+                    Text("识别语言")
+                        .font(.system(size: 16))
+                        .foregroundStyle(Color.titleInk)
+                    Spacer()
+                    Menu {
+                        ForEach(recognitionLanguages, id: \.self) { lang in
+                            Button {
+                                store.setRecognitionLanguage(lang)
+                            } label: {
+                                HStack {
+                                    Text(lang)
+                                    if store.recognitionLanguage == lang {
+                                        Image(systemName: "checkmark")
+                                    }
+                                }
+                            }
+                        }
+                    } label: {
+                        HStack(spacing: 4) {
+                            Text(store.recognitionLanguage)
+                            Image(systemName: "chevron.up.chevron.down")
+                                .font(.system(size: 11, weight: .semibold))
+                        }
+                        .font(.system(size: 15))
+                        .foregroundStyle(Color.subtitleGray)
+                    }
+                }
+                .padding(.vertical, 4)
 
+                // 转写模型：跳转模型页（去掉多余箭头，用 NavigationLink 自带）
                 NavigationLink {
                     ModelSelectionView()
                 } label: {
-                    SettingRow(icon: "waveform.path.ecg", title: "转写模型", value: engineValue)
+                    SettingRow(icon: "waveform.path.ecg", title: "转写模型", value: engineValue, showChevron: false)
                 }
                 .buttonStyle(.plain)
             }
@@ -49,28 +86,46 @@ struct SettingsView: View {
                 }
                 .padding(.vertical, 4)
 
-                SettingRow(icon: "arrow.triangle.2.circlepath", title: "立即同步", value: "已同步", trailingChevron: false)
+                SettingRow(icon: "arrow.triangle.2.circlepath", title: "立即同步", value: "已同步", showChevron: false)
             }
 
-            // 通用
+            // 通用：App 语言、主题与外观
             Section {
-                SettingRow(icon: "globe", title: "App 语言", value: "跟随系统")
-                SettingRow(icon: "paintbrush", title: "主题与外观")
-            }
+                Picker(selection: Binding(
+                    get: { store.appLanguage },
+                    set: { store.setAppLanguage($0) }
+                )) {
+                    ForEach(appLanguages, id: \.self) { lang in
+                        Text(lang).tag(lang)
+                    }
+                } label: {
+                    SettingRow(icon: "globe", title: "App 语言", showChevron: false)
+                }
+                .pickerStyle(.menu)
 
-            // 其他
-            Section {
-                SettingRow(icon: "hand.raised", title: "数据与隐私")
-                SettingRow(icon: "envelope", title: "反馈")
-                SettingRow(icon: "info.circle", title: "关于 留声笔记")
-                SettingRow(icon: "questionmark.circle", title: "再次查看新手引导")
-                SettingRow(icon: "square.grid.2x2", title: "更多 App")
-            } footer: {
-                Text("版本 1.10.7 (202612041205)")
-                    .font(.system(size: 12))
-                    .foregroundStyle(Color.subtitleGray)
-                    .frame(maxWidth: .infinity, alignment: .center)
-                    .padding(.top, 6)
+                Picker(selection: Binding(
+                    get: { store.appearance },
+                    set: { store.setAppearance($0) }
+                )) {
+                    ForEach(appearances, id: \.self) { item in
+                        Text(item).tag(item)
+                    }
+                } label: {
+                    SettingRow(icon: "paintbrush", title: "主题与外观", showChevron: false)
+                }
+                .pickerStyle(.menu)
+
+                Picker(selection: Binding(
+                    get: { store.themeColor },
+                    set: { store.setThemeColor($0) }
+                )) {
+                    ForEach(themes, id: \.self) { item in
+                        Text(item).tag(item)
+                    }
+                } label: {
+                    SettingRow(icon: "circle.lefthalf.filled", title: "主题色", showChevron: false)
+                }
+                .pickerStyle(.menu)
             }
         }
         .listStyle(.insetGrouped)
@@ -85,8 +140,7 @@ private struct SettingRow: View {
     let icon: String
     let title: String
     var value: String? = nil
-    var trailingChevron: Bool = true
-    var trailingIcon: String? = nil
+    var showChevron: Bool = true
 
     var body: some View {
         HStack(spacing: 12) {
@@ -103,11 +157,7 @@ private struct SettingRow: View {
                     .font(.system(size: 15))
                     .foregroundStyle(Color.subtitleGray)
             }
-            if let trailingIcon {
-                Image(systemName: trailingIcon)
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(Color(hex: 0x9AA5B1))
-            } else if trailingChevron {
+            if showChevron {
                 Image(systemName: "chevron.right")
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(Color(hex: 0xC2CAD2))

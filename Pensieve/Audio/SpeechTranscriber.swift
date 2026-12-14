@@ -23,10 +23,12 @@ enum SpeechTranscriber {
     }
 
     /// 转录本地音频文件。优先 on-device，失败则回退到系统识别。
+    /// localeID 为空表示跟随系统，否则用指定语言（如 zh-CN / en-US / ja-JP）。
     @MainActor
-    static func transcribe(url: URL) async -> String? {
+    static func transcribe(url: URL, localeID: String? = nil) async -> String? {
         guard await ensureAuthorization() else { return nil }
-        guard let recognizer = SFSpeechRecognizer(locale: Locale(identifier: "zh-CN")) else {
+        let locale = Locale(identifier: localeID ?? Locale.current.identifier)
+        guard let recognizer = SFSpeechRecognizer(locale: locale) else {
             return nil
         }
 

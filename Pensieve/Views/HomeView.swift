@@ -10,9 +10,8 @@ struct HomeView: View {
             ZStack {
                 Color.white.ignoresSafeArea()
 
-                // 主内容：文件夹入口 + 列表/空状态
+                // 主内容：列表/空状态
                 VStack(spacing: 0) {
-                    folderRow
                     if store.notes.isEmpty {
                         emptyState
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -54,31 +53,6 @@ struct HomeView: View {
                     }
                 }
             }
-        }
-    }
-
-    // MARK: - 文件夹入口
-    private var folderRow: some View {
-        VStack(spacing: 0) {
-            NavigationLink {
-                Text("文件夹").navigationTitle("文件夹")
-            } label: {
-                HStack(spacing: 12) {
-                    Image(systemName: "folder")
-                        .font(.system(size: 20))
-                        .foregroundStyle(Color.iconBlue)
-                    Text("文件夹")
-                        .font(.system(size: 16))
-                        .foregroundStyle(Color.titleInk)
-                    Spacer()
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(Color.subtitleGray)
-                }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 14)
-            }
-            Divider().padding(.leading, 20)
         }
     }
 
